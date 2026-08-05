@@ -12,12 +12,12 @@ function parseAllowlist(): string[] {
 
 export default clerkMiddleware(async (auth, req) => {
   if (isPublic(req)) return
-  const { userId, sessionClaims } = await auth()
-  if (!userId) {
-    await auth.protect()
+  const authObj = await auth()
+  if (!authObj.userId) {
+    await authObj.protect()
     return
   }
-  const email = (sessionClaims?.email as string | undefined)?.toLowerCase()
+  const email = (authObj.sessionClaims?.email as string | undefined)?.toLowerCase()
   const allowlist = parseAllowlist()
   if (allowlist.length === 0 || !email || !allowlist.includes(email)) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 })
